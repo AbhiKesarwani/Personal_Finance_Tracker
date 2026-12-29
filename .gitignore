@@ -1,0 +1,40 @@
+# Virtual environments
+env/
+.venv/
+venv/
+
+# Python and test caches, build output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+frontend/dist/
+
+# Runtime SQLite databases (the sample database IS committed)
+*.db
+*.sqlite3
+!data/sample_finance.db
+*.db-wal
+*.db-shm
+*.db-journal
+
+# Experimental, regenerable artifacts (the final /finance_sdk is NOT ignored)
+spikes/sdk/generated/
+spikes/sdk/openapi.json
+spikes/sdk/generate.log
+
+# Assignment brief: kept locally, not published
+/Challenge_05_Personal_Finance_Tracker_System.pdf

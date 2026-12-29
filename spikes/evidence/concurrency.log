@@ -1,0 +1,41 @@
+--- Experiment A: non-atomic (expected to be unsafe) ---
+A1 natural race, split transactions, 30 runs: {rows: runs} = {8: 1, 11: 1, 12: 4, 13: 11, 14: 3, 15: 10}
+A2 SYNCHRONIZED race, split transactions                   req=20 inserted=20 duplicate= 0 other=0 rows=20
+A3 SYNCHRONIZED race, one Session, DEFAULT SQLAlchemy      req=20 inserted=20 duplicate= 0 other=0 rows=20
+A4 SYNCHRONIZED, one Session, explicit BEGIN DEFERRED      req=20 inserted= 1 duplicate= 0 other={'busy': 19} rows=1
+   A4 elapsed 0.028s (busy_timeout is 5s: lock upgrade fails without waiting)
+--- Experiment B: BEGIN IMMEDIATE ---
+B1 threads run 1                                           req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 2                                           req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 3                                           req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 4                                           req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 5                                           req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 6                                           req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 7                                           req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 8                                           req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 9                                           req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 10                                          req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 11                                          req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 12                                          req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 13                                          req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 14                                          req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 15                                          req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 16                                          req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 17                                          req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 18                                          req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 19                                          req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 20                                          req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 21                                          req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 22                                          req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 23                                          req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 24                                          req=20 inserted= 1 duplicate=19 other=0 rows=1
+B1 threads run 25                                          req=20 inserted= 1 duplicate=19 other=0 rows=1
+B2 threads, 20ms pause after lookup run 1                  req=20 inserted= 1 duplicate=19 other=0 rows=1
+B2 threads, 20ms pause after lookup run 2                  req=20 inserted= 1 duplicate=19 other=0 rows=1
+B2 threads, 20ms pause after lookup run 3                  req=20 inserted= 1 duplicate=19 other=0 rows=1
+B2 threads, 20ms pause after lookup run 4                  req=20 inserted= 1 duplicate=19 other=0 rows=1
+B2 threads, 20ms pause after lookup run 5                  req=20 inserted= 1 duplicate=19 other=0 rows=1
+B3 separate OS processes run 1                             req=20 inserted= 1 duplicate=19 other=0 rows=1
+B3 separate OS processes run 2                             req=20 inserted= 1 duplicate=19 other=0 rows=1
+B3 separate OS processes run 3                             req=20 inserted= 1 duplicate=19 other=0 rows=1
+PROTECTED RUNS PASSED: 33/33

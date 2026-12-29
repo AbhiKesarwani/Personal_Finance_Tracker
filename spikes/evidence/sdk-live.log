@@ -1,0 +1,35 @@
+port 8000 is free; package: <repo>/env/lib/python3.12/site-packages/finance_sdk/__init__.py
+[PASS] default ApiClient host is http://localhost:8000  -> http://localhost:8000
+[PASS] request amount is plain string with pattern  -> ^(0|[1-9][0-9]{0,8})(\.[0-9]{1,2})?$
+[PASS] response amounts carry patterns
+[PASS] generated model rejects '1e2' client-side
+[PASS] SDK create returns 201  -> {"id":1,"description":"Lunch","amount":"12.50","transaction_type":"expense","category":"Other","auto_tagged":true,"timestamp":"2026-12-29T18:29:34Z"}
+[PASS] amount round-trips as str '12.50'
+[PASS] timestamp is aware UTC  -> 2026-12-29T18:29:34+00:00
+[PASS] SDK duplicate -> 409 with typed ErrorResponse  -> {"code":"DUPLICATE_TRANSACTION","message":"A matching transaction was just created","details":{}}
+[PASS] raw numeric JSON int accepted  -> {"id":2,"description":"Bus","amount":"40.00","transaction_type":"expense","category":"Other","auto_tagged":true,"timestamp":"2026-12-29T18:29:34Z"}
+[PASS] raw numeric JSON float accepted  -> {"id":3,"description":"Tea","amount":"12.50","transaction_type":"expense","category":"Other","auto_tagged":true,"timestamp":"2026-12-29T18:29:34Z"}
+[PASS] raw timestamp ends with Z  -> 2026-12-29T18:29:34Z
+[PASS] SDK list  -> ['12.50', '40.00', '12.50']
+[PASS] SDK list with filters
+[PASS] SDK nested summary models
+[PASS] SDK reclassify sets auto_tagged=false
+[PASS] SDK delete -> 204, data None, empty body
+[PASS] SDK delete missing -> 404
+[PASS] id beyond int64 -> 422, not 500  -> {"code":"VALIDATION_ERROR","message":"Request validation failed","details":{"errors":[{"field":"path.transaction_id","me
+[PASS] month with trailing newline rejected  -> UnprocessableEntityException
+[PASS] 23 malformed bodies -> 422 standard shape  -> all 422
+[PASS] SDK server-side 422 is typed
+[PASS] lock held -> 503 + Retry-After over HTTP  -> 0.50s {"code":"DATABASE_BUSY","message":"Database is busy, retry shortly","details":{}}
+[PASS] reads served while write lock is held
+[PASS] write succeeds after release
+[PASS] HTTP burst 1: 20 POSTs  -> {409: 19, 201: 1} rows=1
+[PASS] HTTP burst 2: 20 POSTs  -> {409: 19, 201: 1} rows=1
+[PASS] HTTP burst 3: 20 POSTs  -> {409: 19, 201: 1} rows=1
+[PASS] HTTP burst 4: 20 POSTs  -> {201: 1, 409: 19} rows=1
+[PASS] HTTP burst 5: 20 POSTs  -> {201: 1, 409: 19} rows=1
+[PASS] Swagger UI page served
+[PASS] live schema equals exported schema
+[PASS] no traceback in server log
+[PASS] experimental server stopped  -> pid 61876
+FAILURES: none

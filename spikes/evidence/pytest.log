@@ -1,0 +1,119 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- <repo>/env/bin/python
+rootdir: <repo>
+plugins: anyio-4.16.0
+collecting ... collected 99 items
+
+spikes/concurrency/test_busy_spike.py::test_timeout_is_identifiable_and_recoverable 
+busy after 0.302s: database is locked
+PASSED
+spikes/concurrency/test_busy_spike.py::test_waiter_succeeds_if_lock_released_in_time PASSED
+spikes/concurrency/test_busy_spike.py::test_other_operational_errors_are_not_busy PASSED
+spikes/concurrency/test_concurrency_spike.py::test_duplicate_matching[kwargs0-True] PASSED
+spikes/concurrency/test_concurrency_spike.py::test_duplicate_matching[kwargs1-True] PASSED
+spikes/concurrency/test_concurrency_spike.py::test_duplicate_matching[kwargs2-True] PASSED
+spikes/concurrency/test_concurrency_spike.py::test_duplicate_matching[kwargs3-True] PASSED
+spikes/concurrency/test_concurrency_spike.py::test_duplicate_matching[kwargs4-True] PASSED
+spikes/concurrency/test_concurrency_spike.py::test_duplicate_matching[kwargs5-False] PASSED
+spikes/concurrency/test_concurrency_spike.py::test_duplicate_matching[kwargs6-False] PASSED
+spikes/concurrency/test_concurrency_spike.py::test_duplicate_matching[kwargs7-False] PASSED
+spikes/concurrency/test_concurrency_spike.py::test_duplicate_matching[kwargs8-False] PASSED
+spikes/concurrency/test_concurrency_spike.py::test_duplicate_matching[kwargs9-False] PASSED
+spikes/concurrency/test_concurrency_spike.py::test_curly_apostrophe PASSED
+spikes/concurrency/test_concurrency_spike.py::test_window_boundaries[0-True] PASSED
+spikes/concurrency/test_concurrency_spike.py::test_window_boundaries[59-True] PASSED
+spikes/concurrency/test_concurrency_spike.py::test_window_boundaries[60-False] PASSED
+spikes/concurrency/test_concurrency_spike.py::test_window_boundaries[61-False] PASSED
+spikes/concurrency/test_concurrency_spike.py::test_window_boundaries[-1-False] PASSED
+spikes/concurrency/test_concurrency_spike.py::test_rejected_duplicate_rolls_back_and_releases_lock PASSED
+spikes/concurrency/test_concurrency_spike.py::test_reads_stay_deferred_and_are_not_blocked_by_writer PASSED
+spikes/concurrency/test_concurrency_spike.py::test_open_read_does_not_block_writer_commit PASSED
+spikes/concurrency/test_concurrency_spike.py::test_pragmas PASSED
+spikes/money/test_money_spike.py::test_valid[12.50-1250] PASSED
+spikes/money/test_money_spike.py::test_valid[12.5-1250_0] PASSED
+spikes/money/test_money_spike.py::test_valid[12.5-1250_1] PASSED
+spikes/money/test_money_spike.py::test_valid[100-10000_0] PASSED
+spikes/money/test_money_spike.py::test_valid[100-10000_1] PASSED
+spikes/money/test_money_spike.py::test_valid[0.01-1_0] PASSED
+spikes/money/test_money_spike.py::test_valid[0.01-1_1] PASSED
+spikes/money/test_money_spike.py::test_valid[999999999.99-99999999999_0] PASSED
+spikes/money/test_money_spike.py::test_valid[999999999.99-99999999999_1] PASSED
+spikes/money/test_money_spike.py::test_invalid[0_0] PASSED
+spikes/money/test_money_spike.py::test_invalid[0_1] PASSED
+spikes/money/test_money_spike.py::test_invalid[0.00] PASSED
+spikes/money/test_money_spike.py::test_invalid[-5_0] PASSED
+spikes/money/test_money_spike.py::test_invalid[-5_1] PASSED
+spikes/money/test_money_spike.py::test_invalid[-0.0] PASSED
+spikes/money/test_money_spike.py::test_invalid[12.345_0] PASSED
+spikes/money/test_money_spike.py::test_invalid[12.345_1] PASSED
+spikes/money/test_money_spike.py::test_invalid[1e2] PASSED
+spikes/money/test_money_spike.py::test_invalid[ 7 ] PASSED
+spikes/money/test_money_spike.py::test_invalid[7 ] PASSED
+spikes/money/test_money_spike.py::test_invalid[12.50\n] PASSED
+spikes/money/test_money_spike.py::test_invalid[True] PASSED
+spikes/money/test_money_spike.py::test_invalid[False] PASSED
+spikes/money/test_money_spike.py::test_invalid[None] PASSED
+spikes/money/test_money_spike.py::test_invalid[value15] PASSED
+spikes/money/test_money_spike.py::test_invalid[] PASSED
+spikes/money/test_money_spike.py::test_invalid[abc] PASSED
+spikes/money/test_money_spike.py::test_invalid[007] PASSED
+spikes/money/test_money_spike.py::test_invalid[+5] PASSED
+spikes/money/test_money_spike.py::test_invalid[.5] PASSED
+spikes/money/test_money_spike.py::test_invalid[5.] PASSED
+spikes/money/test_money_spike.py::test_invalid[1,000] PASSED
+spikes/money/test_money_spike.py::test_invalid[\u0661\u0662] PASSED
+spikes/money/test_money_spike.py::test_invalid[NaN] PASSED
+spikes/money/test_money_spike.py::test_invalid[Infinity] PASSED
+spikes/money/test_money_spike.py::test_invalid[nan] PASSED
+spikes/money/test_money_spike.py::test_invalid[inf] PASSED
+spikes/money/test_money_spike.py::test_invalid[-inf] PASSED
+spikes/money/test_money_spike.py::test_invalid[1000000000_0] PASSED
+spikes/money/test_money_spike.py::test_invalid[1000000000_1] PASSED
+spikes/money/test_money_spike.py::test_invalid[999999999.995] PASSED
+spikes/money/test_money_spike.py::test_invalid[1e+300] PASSED
+spikes/money/test_money_spike.py::test_invalid[10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000] PASSED
+spikes/money/test_money_spike.py::test_json_float_limitation_is_real PASSED
+spikes/money/test_money_spike.py::test_format PASSED
+spikes/money/test_money_spike.py::test_roundtrip_through_double_and_sqlite 
+round-tripped 2,000,002 signed values with 0 mismatches
+PASSED
+spikes/money/test_money_spike.py::test_why_round_is_required PASSED
+spikes/money/test_money_spike.py::test_aggregation_matches_decimal_reference 
+20,000 rows, 21 groups; paise and SQL mismatches: 0; naive float group totals differing from Decimal: 21
+net Decimal=-10167008819.37  SUM(amount) REAL=-10167008819.369999  naive python sum=-10167008819.369999
+PASSED
+spikes/money/test_money_spike.py::test_float_drift_minimal PASSED
+spikes/money/test_money_spike.py::test_integer_sum_overflow 
+integer overflow (errorcode=1)
+rows of maximum amount needed to overflow: 92233721
+PASSED
+spikes/money/test_money_spike.py::test_oversized_real_saturates_silently_without_upper_bound PASSED
+spikes/money/test_money_spike.py::test_database_constraints[10.0-income-True] PASSED
+spikes/money/test_money_spike.py::test_database_constraints[-10.0-expense-True] PASSED
+spikes/money/test_money_spike.py::test_database_constraints[999999999.99-income-True] PASSED
+spikes/money/test_money_spike.py::test_database_constraints[10-income-True] PASSED
+spikes/money/test_money_spike.py::test_database_constraints[12.5-income-True] PASSED
+spikes/money/test_money_spike.py::test_database_constraints[-10.0-income-False] PASSED
+spikes/money/test_money_spike.py::test_database_constraints[10.0-expense-False] PASSED
+spikes/money/test_money_spike.py::test_database_constraints[0.0-income-False] PASSED
+spikes/money/test_money_spike.py::test_database_constraints[abc-income-False] PASSED
+spikes/money/test_money_spike.py::test_database_constraints[1-income-False] PASSED
+spikes/money/test_money_spike.py::test_database_constraints[nan-income-False] PASSED
+spikes/money/test_money_spike.py::test_database_constraints[inf-income-False] PASSED
+spikes/money/test_money_spike.py::test_database_constraints[-inf-expense-False] PASSED
+spikes/money/test_money_spike.py::test_database_constraints[1000000000000.0-income-False] PASSED
+spikes/money/test_money_spike.py::test_database_constraints[10.0-transfer-False] PASSED
+spikes/timestamps/test_timestamps_spike.py::test_current_timestamp_format PASSED
+spikes/timestamps/test_timestamps_spike.py::test_default_sqlalchemy_datetime_loses_boundary_rows 
+stored=['2026-12-01 00:00:00', '2026-12-01 00:00:00.000000']; rows matching ts >= 2026-12-01 with default DateTime: 1/2
+PASSED
+spikes/timestamps/test_timestamps_spike.py::test_month_filtering_with_mixed_writers[2026-11-expected0] PASSED
+spikes/timestamps/test_timestamps_spike.py::test_month_filtering_with_mixed_writers[2026-12-expected1] PASSED
+spikes/timestamps/test_timestamps_spike.py::test_month_filtering_with_mixed_writers[2027-01-expected2] PASSED
+spikes/timestamps/test_timestamps_spike.py::test_server_default_reads_back_as_aware_utc PASSED
+spikes/timestamps/test_timestamps_spike.py::test_offsets_are_converted_and_naive_rejected PASSED
+spikes/timestamps/test_timestamps_spike.py::test_iso_8601_z_serialization PASSED
+spikes/timestamps/test_timestamps_spike.py::test_extreme_month_overflows_python_datetime PASSED
+spikes/timestamps/test_timestamps_spike.py::test_whole_second_precision_limitation PASSED
+
+============================== 99 passed in 3.50s ==============================

@@ -1,0 +1,63 @@
+# Architecture Decision Records
+
+Each record separates: **Requirement** (assignment), **Assumption** (approved engineering choice), **Optional**, and **Limitations**. Evidence refers to `spikes/evidence/`.
+
+## ADR-01 Modular monolith
+Status: approved.
+- Requirement: FastAPI backend, React frontend, SQLite.
+- Assumption: one process with layered modules; sync endpoints and sessions.
+- Limitations: single host; one writer at a time.
+
+## ADR-02 Rule-based classification
+Status: approved, not yet implemented.
+- Requirement: auto-categorize by description; `Rent` as income is a validation error; manual override.
+- Assumption: deterministic phrases, whole words, explicit precedence. No ML or external APIs.
+- Limitations: unknown descriptions become `Other`.
+
+## ADR-03 REAL storage with integer-paise arithmetic
+Status: approved; one amendment **proposed**.
+- Requirement: `amount REAL`; expenses stored negative, displayed absolute.
+- Assumption: `Decimal` parsing, integer paise for all arithmetic.
+- Evidence: 2,000,002 values round-tripped with no mismatch; paise and SQL totals equal the Decimal reference.
+- Limitations: `REAL` is not exact decimal storage. JSON numbers are floats before validation, so `1.0000000000000000001` is accepted as `1.00`; strings are unaffected.
+- **Proposed amendment AM-01:** add `CHECK (abs(amount) <= 999999999.99)`. The approved constraints accept `Infinity`, and `CAST` of an oversized value silently saturates.
+
+## ADR-04 Atomic duplicate protection
+Status: approved, validated.
+- Requirement: detect duplicates by amount, description and time window.
+- Assumption: `BEGIN IMMEDIATE`, 60 s window, WAL, 5 s busy timeout, 503 on busy.
+- Evidence: 33/33 protected runs gave 1 insert and 19 rejections. Without it, synchronized races inserted 20 rows.
+- Limitations: serializes writers; WAL needs a local filesystem.
+
+## ADR-05 UTC text timestamps at whole-second precision
+Status: approved, validated.
+- Requirement: `timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP`; monthly summaries.
+- Assumption: UTC months, injectable clock, custom SQLAlchemy type.
+- Evidence: the default `DateTime` type lost a month-boundary row.
+- Limitations: up to 1 s error in the duplicate window; months are UTC, not Indian Standard Time, so a transaction between 00:00 and 05:30 IST on the 1st counts in the previous month.
+
+## ADR-06 Generated SDK
+Status: approved, validated.
+- Requirement: official OpenAPI Generator CLI, not handwritten.
+- Assumption: string monetary schema, explicit operation IDs, `servers` set to port 8000.
+- Evidence: 33/33 live checks. A `str | float` union generates an `Amount` wrapper; no `servers` entry defaults to port 80.
+- Limitations: the generator calls OpenAPI 3.1 support beta.
+- Recommendation (tooling): use the PyPI `[jdk4py]` distribution instead of the PDF's `npm install -g`, so no global install or system Java is needed.
+
+## ADR-07 Cross-platform automation
+Status: approved, not yet implemented.
+- Requirement: `setupdev.bat`, `runapplication.bat`.
+- Optional: `.sh` equivalents and GitHub Actions.
+- Limitations: Windows behavior is unverified.
+
+## ADR-08 Five-second frontend polling
+Status: approved, not yet implemented.
+- Optional: the assignment lists real-time updates as a bonus.
+- Assumption: TanStack Query polling; no WebSockets.
+- Limitations: up to 5 s stale.
+
+## ADR-09 Separate sample and runtime databases
+Status: approved, not yet implemented.
+- Requirement: a SQLite sample database and `seed_data.sql`.
+- Assumption: commit `data/sample_finance.db`; ignore runtime databases.
+- Limitations: the sample must be regenerated after schema changes.

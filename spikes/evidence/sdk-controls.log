@@ -1,0 +1,3 @@
+C1 default FastAPI, NaN body -> 500
+C2 union amount, generated models -> ['__init__.py', 'amount.py', 'http_validation_error.py', 'location_inner.py', 'naive.py', 'strict.py', 'validation_error.py']
+C3 no `servers`, default host -> self._base_path = "http://localhost" if host is None else host

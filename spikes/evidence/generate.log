@@ -1,0 +1,11 @@
+7.29.0
+Validating spec (spikes/sdk/openapi.json)
+No validation issues detected.
+Using Python 3.12.3 environment at: env
+Resolved 9 packages in 26ms
+   Building finance-sdk @ file://<repo>/spikes/sdk/generated
+      Built finance-sdk @ file://<repo>/spikes/sdk/generated
+Prepared 1 package in 797ms
+Uninstalled 1 package in 0.62ms
+Installed 1 package in 1ms
+ ~ finance-sdk==0.0.1 (from file://<repo>/spikes/sdk/generated)
