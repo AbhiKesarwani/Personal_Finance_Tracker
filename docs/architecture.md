@@ -1,4 +1,4 @@
-# FinTrack Architecture V2.1
+# FinTrack Architecture V2.2
 
 Status: approved and frozen.
 
@@ -12,7 +12,9 @@ V2.1 (approved for Phase 02) adds to V2.0:
 | A04 | Non-finite input must yield a safe validation error; mandatory Phase 04 regression test |
 | A05 | Python 3.12 is primary; 3.11 stays supported |
 
-Implementation status: the database layer (sections 6, 8 storage setup, 9, 17) exists. Classification, money validation, duplicate detection, API, SDK and frontend are **not implemented yet**.
+V2.2 (approved for Phase 03): descriptions trimmed, non-blank, at most 255 characters; unknown request fields rejected (Phase 04); noncanonical amount strings rejected; categories from one registry and matched to direction; returned amounts and totals positive, net signed; public field `transaction_type`; SDK generator may come from PyPI if it is the official CLI with a pinned version; dashboard opens on the latest month with data, else the current UTC month; setup runs the seed script before any standalone migration.
+
+Implementation status: the database layer and business logic (sections 6-10, 17, 18) exist. The HTTP API, SDK, frontend and setup scripts are **not implemented yet**.
 
 ## 1. Objective
 
@@ -210,3 +212,26 @@ alembic upgrade head                         # schema only
 - **Setup scripts must run the seed script before any `alembic upgrade head`**, otherwise the database already exists and receives no sample data.
 - `alembic upgrade head` alone does not enable WAL; application startup (Phase 04) must call `enable_wal`.
 - The sample database uses a rollback journal so it is a single portable file.
+
+## 18. Business logic
+
+Layers: `app/core` (money, validation, categories, errors: no database or HTTP), `app/services` (classification, semantics, duplicates, use cases), `app/repositories` (all SQL). Pydantic request models arrive with the API in Phase 04.
+
+**Categories** are defined only in `app/core/categories.py`, matched by exact label.
+
+**Classification** (`app/services/classification.py`): NFKC, case folding, apostrophes removed, other punctuation splits words. Rules are read top to bottom; the first whole-word or phrase match wins; no match gives `Other`.
+
+| Order | Expense | Income |
+|---|---|---|
+| specific phrases | Uber Eats (Food); car rental, train/flight tickets, hotel booking (Travel); Prime, movie and concert tickets (Entertainment); named bills, mobile recharge (Utilities); metro card, parking fee (Transport) | refunds (Refund); rent received, rental income (Rental Income); driver payout (Business & Freelance) |
+| keywords | Rent, Utilities, Food, Transport, Travel, Health, Education, Entertainment, Shopping | Salary, Business & Freelance, Investment |
+
+**Semantic validation** (`app/services/semantics.py`), income only: reject `rent`, electricity/water/gas/phone/mobile/broadband/internet bill, `emi`, `insurance premium`. Exceptions accepted first: refund, cashback, reimbursement, rental or rent income, rent received/collected, "rent from", "tenant". "Tuition fee" and "loan repayment" are accepted because they can be real income.
+
+**Create**: validate, semantic check, classify, then `BEGIN IMMEDIATE`, read clock, select same-paise rows in the window, compare normalized descriptions, insert, commit. A duplicate raises and rolls back.
+
+**Transaction ownership**: each service call starts from an idle session and ends it (commit or rollback). `get_summary` is a function in `app/services/summary.py`.
+
+**Summary**: one grouped query summing paise; on SQLite integer overflow, the same rows are summed in Python. Months newest first; categories by type then name. A NULL category counts as `Other`; rows with a NULL timestamp (raw SQL only) belong to no month.
+
+**Errors** (`app/core/errors.py`): `INVALID_INPUT`, `INVALID_AMOUNT`, `INVALID_TRANSACTION_TYPE`, `INVALID_DESCRIPTION`, `INVALID_CATEGORY`, `INVALID_MONTH`, `SEMANTIC_VALIDATION_ERROR`, `DUPLICATE_TRANSACTION`, `TRANSACTION_NOT_FOUND`, `DATABASE_BUSY`. Phase 04 maps them to 422, 409, 404 and 503; unexpected errors stay 500.

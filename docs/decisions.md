@@ -11,10 +11,10 @@ Status: approved.
 ## Architecture V2.1 amendments
 Approved for Phase 02: A01 (database amount range), A02 (JSON number precision), A03 (regular SDK install), A04 (safe non-finite errors), A05 (Python 3.12 primary, 3.11 supported). See `architecture.md`.
 
-Pending (not applied): see section B of `phase-02-report.md`.
+Approved for Phase 03 (V2.2): the input, category, output, naming and setup-order decisions listed in `architecture.md`; they settle the items Phase 02 left pending.
 
 ## ADR-02 Rule-based classification
-Status: approved, not yet implemented.
+Status: implemented (Phase 03).
 - Requirement: auto-categorize by description; `Rent` as income is a validation error; manual override.
 - Assumption: deterministic phrases, whole words, explicit precedence. No ML or external APIs.
 - Limitations: unknown descriptions become `Other`.
@@ -28,7 +28,7 @@ Status: approved, amended by A01 and A02; storage implemented.
 - A01: `CHECK (amount >= -999999999.99 AND amount <= 999999999.99)`. Without it `Infinity` is accepted and `CAST` of an oversized value silently saturates.
 
 ## ADR-04 Atomic duplicate protection
-Status: approved; locking primitive implemented, duplicate service not yet.
+Status: implemented (Phase 03).
 - Requirement: detect duplicates by amount, description and time window.
 - Assumption: `BEGIN IMMEDIATE`, 60 s window, WAL, 5 s busy timeout, 503 on busy.
 - Evidence: 33/33 protected runs gave 1 insert and 19 rejections. Without it, synchronized races inserted 20 rows.
