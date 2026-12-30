@@ -80,7 +80,7 @@ class TransactionService:
                 if normalize_for_duplicate(row.description) == wanted:
                     raise DuplicateTransactionError(
                         "A matching transaction was recorded moments ago",
-                        details={"existing_id": row.id})
+                        details={"existing_id": row.id, "window_seconds": self.window})
             row = Transaction(description=text, amount=to_storage(paise), transaction_type=kind,
                               category=category, auto_tagged=True, timestamp=now)
             self.repository.add(row)

@@ -12,6 +12,7 @@ SAMPLE_DATABASE_PATH = PROJECT_ROOT / "data" / "sample_finance.db"
 
 # Frozen by the architecture, deliberately not overridable.
 REPORTING_TIMEZONE = timezone.utc
+DEFAULT_CORS_ORIGINS = ("http://localhost:5173", "http://127.0.0.1:5173")
 
 
 @dataclass(frozen=True)
@@ -20,6 +21,7 @@ class Settings:
     duplicate_window_seconds: int = 60
     busy_timeout_ms: int = 5000
     backend_port: int = 8000
+    cors_origins: tuple[str, ...] = DEFAULT_CORS_ORIGINS
 
 
 def resolve_database_path(value: str | os.PathLike) -> Path:
@@ -44,6 +46,16 @@ def _integer(env: Mapping[str, str], name: str, default: int, low: int, high: in
     return value
 
 
+def _origins(env: Mapping[str, str]) -> tuple[str, ...]:
+    raw = env.get("FINTRACK_CORS_ORIGINS")
+    if raw is None:
+        return DEFAULT_CORS_ORIGINS
+    origins = tuple(item.strip().rstrip("/") for item in raw.split(",") if item.strip())
+    if not all(o.startswith(("http://", "https://")) and "*" not in o for o in origins):
+        raise ValueError("FINTRACK_CORS_ORIGINS must list explicit http(s) origins, without '*'")
+    return origins
+
+
 def get_settings(env: Mapping[str, str] | None = None) -> Settings:
     env = os.environ if env is None else env
     path = env.get("FINTRACK_DATABASE_PATH")
@@ -52,4 +64,5 @@ def get_settings(env: Mapping[str, str] | None = None) -> Settings:
         duplicate_window_seconds=_integer(env, "FINTRACK_DUPLICATE_WINDOW_SECONDS", 60, 1, 86_400),
         busy_timeout_ms=_integer(env, "FINTRACK_BUSY_TIMEOUT_MS", 5000, 0, 60_000),
         backend_port=_integer(env, "FINTRACK_PORT", 8000, 1, 65_535),
+        cors_origins=_origins(env),
     )

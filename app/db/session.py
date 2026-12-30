@@ -97,9 +97,9 @@ def get_session_factory() -> sessionmaker[Session]:
     return create_session_factory(get_engine())
 
 
-def get_db() -> Iterator[Session]:
-    """FastAPI dependency: one Session per request, rolled back unless committed."""
-    session = get_session_factory()()
+def session_scope(factory: sessionmaker[Session]) -> Iterator[Session]:
+    """One Session, rolled back unless committed, always closed."""
+    session = factory()
     try:
         yield session
     except BaseException:
@@ -107,3 +107,8 @@ def get_db() -> Iterator[Session]:
         raise
     finally:
         session.close()  # also rolls back anything uncommitted
+
+
+def get_db() -> Iterator[Session]:
+    """FastAPI dependency using the process-wide engine."""
+    yield from session_scope(get_session_factory())

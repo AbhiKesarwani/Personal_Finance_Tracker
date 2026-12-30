@@ -14,7 +14,7 @@ V2.1 (approved for Phase 02) adds to V2.0:
 
 V2.2 (approved for Phase 03): descriptions trimmed, non-blank, at most 255 characters; unknown request fields rejected (Phase 04); noncanonical amount strings rejected; categories from one registry and matched to direction; returned amounts and totals positive, net signed; public field `transaction_type`; SDK generator may come from PyPI if it is the official CLI with a pinned version; dashboard opens on the latest month with data, else the current UTC month; setup runs the seed script before any standalone migration.
 
-Implementation status: the database layer and business logic (sections 6-10, 17, 18) exist. The HTTP API, SDK, frontend and setup scripts are **not implemented yet**.
+Implementation status: database, business logic and HTTP API (sections 6-11, 17-19) exist. The SDK, frontend and setup scripts are **not implemented yet**.
 
 ## 1. Objective
 
@@ -226,7 +226,7 @@ Layers: `app/core` (money, validation, categories, errors: no database or HTTP),
 | specific phrases | Uber Eats (Food); car rental, train/flight tickets, hotel booking (Travel); Prime, movie and concert tickets (Entertainment); named bills, mobile recharge (Utilities); metro card, parking fee (Transport) | refunds (Refund); rent received, rental income (Rental Income); driver payout (Business & Freelance) |
 | keywords | Rent, Utilities, Food, Transport, Travel, Health, Education, Entertainment, Shopping | Salary, Business & Freelance, Investment |
 
-**Semantic validation** (`app/services/semantics.py`), income only: reject `rent`, electricity/water/gas/phone/mobile/broadband/internet bill, `emi`, `insurance premium`. Exceptions accepted first: refund, cashback, reimbursement, rental or rent income, rent received/collected, "rent from", "tenant". "Tuition fee" and "loan repayment" are accepted because they can be real income.
+**Semantic validation** (`app/services/semantics.py`), income only: reject `rent`, electricity/water/gas/phone/mobile/broadband/internet bill, `emi`, `insurance premium`. Exceptions accepted first: refund, cashback, reimbursement, rental or rent income, rent received/collected, "rent from", "tenant", flatmate or roommate rent share, "rent share from". "Tuition fee" and "loan repayment" are accepted because they can be real income.
 
 **Create**: validate, semantic check, classify, then `BEGIN IMMEDIATE`, read clock, select same-paise rows in the window, compare normalized descriptions, insert, commit. A duplicate raises and rolls back.
 
@@ -235,3 +235,11 @@ Layers: `app/core` (money, validation, categories, errors: no database or HTTP),
 **Summary**: one grouped query summing paise; on SQLite integer overflow, the same rows are summed in Python. Months newest first; categories by type then name. A NULL category counts as `Other`; rows with a NULL timestamp (raw SQL only) belong to no month.
 
 **Errors** (`app/core/errors.py`): `INVALID_INPUT`, `INVALID_AMOUNT`, `INVALID_TRANSACTION_TYPE`, `INVALID_DESCRIPTION`, `INVALID_CATEGORY`, `INVALID_MONTH`, `SEMANTIC_VALIDATION_ERROR`, `DUPLICATE_TRANSACTION`, `TRANSACTION_NOT_FOUND`, `DATABASE_BUSY`. Phase 04 maps them to 422, 409, 404 and 503; unexpected errors stay 500.
+
+## 19. HTTP API
+
+`app/main.py` has `create_app()`; `python main.py` serves it on 127.0.0.1:8000. Routes are in `app/api/`, models in `app/schemas/`. Contract: `api-contract.md` and `openapi.json`.
+
+- Startup checks (read-only) that the database exists at the expected revision, then enables WAL. It never creates, migrates or seeds.
+- One session per request; services own the transaction.
+- One error shape for all failures; unexpected errors are logged without messages, which can contain financial data.

@@ -73,6 +73,22 @@ def test_income_words_allowed_on_expenses(text):
     check_semantics(text, "expense")
 
 
+@pytest.mark.parametrize("text,accepted", [
+    ("Rent", False), ("Monthly rent payment", False), ("Rental income", True), ("Rent received", True),
+    ("Flatmate rent share", True), ("Flatmate's rent share", True), ("Rent share from Asha", True),
+    ("Rent reimbursement", True), ("Electricity bill", False), ("Electricity bill reimbursement", True),
+    ("Tuition fee received from student", True), ("Loan repayment from friend", True),
+    ("Uber driver payout", True), ("Amazon refund", True),
+    ("Paid rent to flatmate", False), ("My rent share", False), ("Flatmate electricity bill", False),
+])
+def test_reimbursement_and_shared_expense_income(text, accepted):
+    if accepted:
+        check_semantics(text, "income")
+    else:
+        with pytest.raises(SemanticValidationError):
+            check_semantics(text, "income")
+
+
 def test_duplicate_normalization_is_conservative():
     same = normalize_for_duplicate
     assert same("  UBER  \t RIDE  ") == same("uber ride")

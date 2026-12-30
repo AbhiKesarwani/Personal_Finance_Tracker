@@ -74,3 +74,15 @@ Status: implemented (Phase 02).
 - Assumption: the migration is literal SQL; the model declares `id` NOT NULL; only that difference is ignored.
 - Evidence: a model with a nullable `id` rejected multi-row inserts.
 - Limitations: the model and migration are maintained separately; tests compare them.
+
+## ADR-11 Shared-expense income (targeted correction)
+Status: approved for Phase 04, implemented.
+- Requirement: an expense obligation entered as income is rejected.
+- Assumption: flatmate or roommate "rent share", and "rent share from", are incoming payments. Reimbursements were already accepted.
+- Limitations: a bare "flatmate" is not an exception, so "Paid rent to flatmate" is still rejected. "coffee table" being classified as Food is an accepted limitation of keyword rules.
+
+## ADR-12 HTTP layer choices
+Status: implemented (Phase 04).
+- The API's own `localhost` and `127.0.0.1` origins are allowed besides the frontend's, so Swagger UI works from either address.
+- With a port override, the live schema lists that address first and `http://localhost:8000` second, so Swagger UI does not call whatever else holds port 8000. `openapi.json` lists only port 8000.
+- `GET /health` returns 503 `DATABASE_UNAVAILABLE` when the database cannot be read.

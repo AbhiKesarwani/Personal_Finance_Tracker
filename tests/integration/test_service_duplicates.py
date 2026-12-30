@@ -35,7 +35,7 @@ def test_matching(factory, db_path, change, duplicate):
         with pytest.raises(DuplicateTransactionError) as caught:
             create(factory, **change)
         assert caught.value.code == "DUPLICATE_TRANSACTION"
-        assert caught.value.details == {"existing_id": first.id}
+        assert caught.value.details == {"existing_id": first.id, "window_seconds": 60}
     else:
         create(factory, **change)
     assert rows(db_path) == (1 if duplicate else 2)

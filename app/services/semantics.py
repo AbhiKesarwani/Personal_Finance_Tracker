@@ -12,6 +12,9 @@ INCOME_EXCEPTIONS = (
     "refund", "refunded", "cashback", "reimbursement", "reimbursed",
     "rental income", "rent income", "income from rent", "rent received", "received rent",
     "rent collected", "rent from", "tenant",
+    # someone paying their part of shared rent; a bare "flatmate" would be too broad
+    "flatmate rent share", "flatmates rent share", "roommate rent share", "roommates rent share",
+    "rent share from",
 )
 EXPENSE_OBLIGATIONS = (
     "rent", "electricity bill", "water bill", "gas bill", "phone bill", "mobile bill",
