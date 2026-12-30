@@ -46,6 +46,7 @@ Status: approved, validated.
 - Requirement: official OpenAPI Generator CLI, not handwritten.
 - Assumption: string monetary schema, explicit operation IDs, `servers` set to port 8000.
 - Evidence: 33/33 live checks. A `str | float` union generates an `Amount` wrapper; no `servers` entry defaults to port 80.
+- Production (Phase 05): generated SDK committed in `finance_sdk/`; `scripts/generate_sdk.py --check` detects drift; live tests in `tests/sdk/`.
 - Limitations: the generator calls OpenAPI 3.1 support beta.
 - Recommendation (tooling): use the PyPI `[jdk4py]` distribution instead of the PDF's `npm install -g`, so no global install or system Java is needed.
 

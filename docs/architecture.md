@@ -14,7 +14,7 @@ V2.1 (approved for Phase 02) adds to V2.0:
 
 V2.2 (approved for Phase 03): descriptions trimmed, non-blank, at most 255 characters; unknown request fields rejected (Phase 04); noncanonical amount strings rejected; categories from one registry and matched to direction; returned amounts and totals positive, net signed; public field `transaction_type`; SDK generator may come from PyPI if it is the official CLI with a pinned version; dashboard opens on the latest month with data, else the current UTC month; setup runs the seed script before any standalone migration.
 
-Implementation status: database, business logic and HTTP API (sections 6-11, 17-19) exist. The SDK, frontend and setup scripts are **not implemented yet**.
+Implementation status: database, business logic, HTTP API and Python SDK (sections 6-12, 17-19) exist. The frontend and setup scripts are **not implemented yet**.
 
 ## 1. Objective
 
@@ -171,10 +171,12 @@ Validated implementation rules:
 Package `finance_sdk`, default server `http://localhost:8000` set through `FastAPI(servers=...)`.
 
 ```
-openapi-generator-cli generate -i openapi.json -g python -o <dir> -c generator-config.yaml
+python scripts/generate_sdk.py [--check]
+# openapi-generator-cli generate -i openapi.json -g python -o <temp dir> -c openapi-generator-config.yaml
+#   (openapi-generator-ignore is first copied to <temp dir>/.openapi-generator-ignore)
 ```
 
-Generator 7.29.0, from the official `openapi-generator-cli[jdk4py]` PyPI package (bundles Java). Amount is a plain string schema with a pattern; `Field(pattern=...)` must precede `BeforeValidator` or the pattern is dropped. Do not edit generated files. A03: install regularly, not editable, and verify imports from the repository root and an unrelated directory.
+Generator 7.29.0, from the official `openapi-generator-cli[jdk4py]` PyPI package (bundles Java). Amount is a plain string schema with a pattern; `Field(pattern=...)` must precede `BeforeValidator` or the pattern is dropped. Do not edit generated files. The SDK is committed in `finance_sdk/`; usage and errors are in `sdk-guide.md`. A03: install regularly, not editable, and verify imports from the repository root and an unrelated directory.
 
 ## 13. Frontend
 

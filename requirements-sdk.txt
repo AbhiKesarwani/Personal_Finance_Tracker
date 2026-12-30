@@ -1,0 +1,3 @@
+# Only needed to REGENERATE finance_sdk/. Using the committed SDK needs neither.
+openapi-generator-cli==7.29.0
+jdk4py==25.0.5.1  # bundled Java runtime, no system Java required

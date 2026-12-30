@@ -1,0 +1,5 @@
+# OpenAPI Generator 7.29.0, python client. Used by scripts/generate_sdk.py.
+packageName: finance_sdk
+projectName: finance-sdk
+packageVersion: 1.0.0
+hideGenerationTimestamp: true

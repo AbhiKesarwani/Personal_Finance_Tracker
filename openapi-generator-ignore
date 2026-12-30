@@ -1,0 +1,7 @@
+# Copied into the output as .openapi-generator-ignore: CI files, a git push helper and empty test stubs
+# that the generator adds by default and this project does not use.
+.github/**
+.gitlab-ci.yml
+.travis.yml
+git_push.sh
+test/**

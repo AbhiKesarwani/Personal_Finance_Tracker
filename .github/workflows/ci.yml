@@ -26,6 +26,24 @@ jobs:
           cache: pip
           cache-dependency-path: requirements*.txt
       - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pip install ./finance_sdk
+      - name: Import the installed SDK outside the repository
+        working-directory: ${{ runner.temp }}
+        run: python -c "from finance_sdk import ApiClient, Configuration; from finance_sdk.api.transactions_api import TransactionsApi; assert Configuration().host == 'http://localhost:8000'"
       - run: python -m pytest
       - run: python scripts/export_openapi.py --check
       - run: python scripts/smoke_test.py --port 8001
+
+  sdk-drift:
+    # The only job that needs the generator (and its bundled Java).
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: python -m pip install -r requirements-sdk.txt
+      - run: python scripts/generate_sdk.py --check
