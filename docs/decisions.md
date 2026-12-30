@@ -47,6 +47,7 @@ Status: approved, validated.
 - Assumption: string monetary schema, explicit operation IDs, `servers` set to port 8000.
 - Evidence: 33/33 live checks. A `str | float` union generates an `Amount` wrapper; no `servers` entry defaults to port 80.
 - Production (Phase 05): generated SDK committed in `finance_sdk/`; `scripts/generate_sdk.py --check` detects drift; live tests in `tests/sdk/`.
+- The example sets `retries=False` so no write is resent automatically; SDK defaults are unchanged.
 - Limitations: the generator calls OpenAPI 3.1 support beta.
 - Recommendation (tooling): use the PyPI `[jdk4py]` distribution instead of the PDF's `npm install -g`, so no global install or system Java is needed.
 
@@ -57,7 +58,7 @@ Status: approved, not yet implemented.
 - Limitations: Windows behavior is unverified.
 
 ## ADR-08 Five-second frontend polling
-Status: approved, not yet implemented.
+Status: implemented (Phase 06); polling pauses while the tab is hidden.
 - Optional: the assignment lists real-time updates as a bonus.
 - Assumption: TanStack Query polling; no WebSockets.
 - Limitations: up to 5 s stale.

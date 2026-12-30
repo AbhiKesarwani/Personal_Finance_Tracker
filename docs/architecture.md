@@ -14,7 +14,7 @@ V2.1 (approved for Phase 02) adds to V2.0:
 
 V2.2 (approved for Phase 03): descriptions trimmed, non-blank, at most 255 characters; unknown request fields rejected (Phase 04); noncanonical amount strings rejected; categories from one registry and matched to direction; returned amounts and totals positive, net signed; public field `transaction_type`; SDK generator may come from PyPI if it is the official CLI with a pinned version; dashboard opens on the latest month with data, else the current UTC month; setup runs the seed script before any standalone migration.
 
-Implementation status: database, business logic, HTTP API and Python SDK (sections 6-12, 17-19) exist. The frontend and setup scripts are **not implemented yet**.
+Implementation status: database, business logic, HTTP API, Python SDK and React frontend (sections 6-13, 17-19) exist. The setup scripts are **not implemented yet**.
 
 ## 1. Objective
 
@@ -181,6 +181,8 @@ Generator 7.29.0, from the official `openapi-generator-cli[jdk4py]` PyPI package
 ## 13. Frontend
 
 Add a transaction; list with month/type/category filters; monthly summaries by category; reclassify; pie chart of monthly expenses (bonus); 5-second polling (bonus). API calls only, via Axios. `npm start` must work, so define it as the Vite dev server.
+
+Implemented in `frontend/` (React, TypeScript, Vite on port 5173, TanStack Query, Recharts, plain CSS); see `frontend-guide.md`. Totals are the API's strings; the browser never sums amounts.
 
 ## 14. Testing
 

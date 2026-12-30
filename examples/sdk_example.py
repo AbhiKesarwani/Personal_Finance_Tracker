@@ -51,7 +51,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--host", default=None, help="API base URL (default: http://localhost:8000)")
     args = parser.parse_args()
-    configuration = Configuration(host=args.host)
+    # retries=False: urllib3 would otherwise resend a delete on its own after "database busy".
+    configuration = Configuration(host=args.host, retries=False)
     print(f"Server: {configuration.host} (synthetic transactions are created, then deleted)")
 
     status = 0

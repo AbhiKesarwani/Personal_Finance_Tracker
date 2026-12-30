@@ -84,7 +84,8 @@ An unreachable server raises `urllib3.exceptions.MaxRetryError`, not `ApiExcepti
 
 urllib3's default retries apply: on `503 DATABASE_BUSY` a `delete_transaction` (and other idempotent
 methods) is retried three times, about 3 seconds, before `ServiceException`. `Configuration(retries=False)`
-turns this off. A create is not retried on 503.
+turns this off; `examples/sdk_example.py` does so to avoid unintended resends of financial writes, and the
+SDK defaults are left unchanged. A create is not retried on 503.
 
 ## Regenerate
 
