@@ -1,6 +1,18 @@
-# FinTrack Architecture V2.0
+# FinTrack Architecture V2.1
 
-Status: approved and frozen. Items marked **Proposed** await approval (see `decisions.md`).
+Status: approved and frozen.
+
+V2.1 (approved for Phase 02) adds to V2.0:
+
+| Id | Amendment |
+|---|---|
+| A01 | Database check: `amount >= -999999999.99 AND amount <= 999999999.99` |
+| A02 | JSON numbers are a compatibility input limited by standard JSON parser precision; clients send strings |
+| A03 | The generated SDK is installed regularly, never editable, and import-tested from the repository root and another directory |
+| A04 | Non-finite input must yield a safe validation error; mandatory Phase 04 regression test |
+| A05 | Python 3.12 is primary; 3.11 stays supported |
+
+Implementation status: the database layer (sections 6, 8 storage setup, 9, 17) exists. Classification, money validation, duplicate detection, API, SDK and frontend are **not implemented yet**.
 
 ## 1. Objective
 
@@ -41,7 +53,7 @@ Reads use deferred transactions. Delete and reclassify read then write, so they 
 
 ## 5. Stack
 
-Python 3.11+ (verified on 3.11.15 and 3.12.3), FastAPI, Uvicorn, Pydantic v2, SQLAlchemy 2.x, SQLite, Alembic, React, TypeScript, Vite, Axios, TanStack Query, Recharts, plain CSS, Pytest, HTTPX, OpenAPI Generator CLI, GitHub Actions (Linux and Windows). Verified versions are in `phase-01-report.md`.
+Python 3.12 primary, 3.11 supported (verified on 3.12.3 and 3.11.15), FastAPI, Uvicorn, Pydantic v2, SQLAlchemy 2.x, SQLite, Alembic, React, TypeScript, Vite, Axios, TanStack Query, Recharts, plain CSS, Pytest, HTTPX, OpenAPI Generator CLI, GitHub Actions (Linux and Windows). Verified versions are in `phase-01-report.md`.
 
 ## 6. Database contract
 
@@ -50,16 +62,27 @@ CREATE TABLE transactions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     description TEXT NOT NULL,
     amount REAL NOT NULL,
-    transaction_type TEXT CHECK (transaction_type IN ('income', 'expense')) NOT NULL,
+    transaction_type TEXT NOT NULL,
     category TEXT,
     auto_tagged BOOLEAN NOT NULL DEFAULT 1,
-    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT ck_transactions_type_valid CHECK (transaction_type IN ('income', 'expense')),
+    CONSTRAINT ck_transactions_income_positive CHECK (transaction_type <> 'income' OR amount > 0),
+    CONSTRAINT ck_transactions_expense_negative CHECK (transaction_type <> 'expense' OR amount < 0),
+    CONSTRAINT ck_transactions_amount_real CHECK (typeof(amount) = 'real'),
+    CONSTRAINT ck_transactions_amount_range CHECK (amount >= -999999999.99 AND amount <= 999999999.99),
+    CONSTRAINT ck_transactions_auto_tagged_bool CHECK (auto_tagged IN (0, 1))
 );
+CREATE INDEX ix_transactions_timestamp ON transactions (timestamp);
 ```
 
-No new columns. Approved constraints: income positive, expense negative, `typeof(amount) = 'real'`. Index on `timestamp`. **Proposed:** `abs(amount) <= 999999999.99` (ADR-03).
+No new columns. The assignment's type check is written as a named table constraint. `auto_tagged IN (0, 1)` is an integrity safeguard. `category` and `timestamp` stay nullable as in the assignment, with no category list in the database.
 
-The schema is created by Alembic. The migration must declare the column as `TIMESTAMP`, not the ORM's default `DATETIME`.
+The migration (`alembic/versions/0001`) is literal SQL and is the source of the real schema. The model in `app/db/models.py` must match it; tests compare the two, because `alembic check` sees neither `CHECK` constraints nor `AUTOINCREMENT`. One intended difference is ignored by `app/db/autogenerate.py`: the model declares `id` NOT NULL (needed for multi-row inserts).
+
+What the constraints do not check: SQLite converts numeric text to REAL before checking the type; decimal places, description content and timestamp format are unchecked. Application validation remains required.
+
+**Index.** Only `timestamp`. Duplicate candidates are narrowed by the time range, then `transaction_type` and `CAST(ROUND(amount * 100) AS INTEGER)`, then descriptions are normalized in Python. A composite `(transaction_type, amount, timestamp)` index was rejected: with it SQLite chose it for that query and became about 7,000 times slower (`spikes/indexes/`).
 
 ## 7. Money
 
@@ -67,6 +90,7 @@ Single currency (INR).
 
 - Users send positive amounts. Canonical form is a string: `^(0|[1-9][0-9]{0,8})(\.[0-9]{1,2})?$`, matched against the whole value. JSON numbers are accepted for compatibility.
 - Rejected: zero, negative, boolean, non-finite, more than 2 decimals, over 999999999.99, padded or scientific-notation strings. Invalid input is not rounded.
+- JSON numbers have only standard parser precision: excess digits can be lost before validation. The frontend and SDK send strings.
 - Parse with `Decimal`, convert once to integer paise, apply the sign, store as `REAL`.
 - Recover with `round(amount * 100)`. All arithmetic is in integer paise. Aggregate with `SUM(CAST(ROUND(amount * 100) AS INTEGER))`; on `integer overflow`, sum in Python.
 - `REAL` is not exact decimal storage. Exactness holds because every value in the allowed range maps back to its paise.
@@ -80,19 +104,21 @@ Normalization: NFKC, case folding, curly apostrophes to `'`, trim, collapse whit
 
 Concurrency: `BEGIN IMMEDIATE`, then clock, lookup, insert and commit in one transaction. WAL, `busy_timeout` 5000 ms. A genuine busy/locked error returns 503 with `Retry-After`. No process-level lock.
 
-SQLAlchemy setup (validated):
+SQLAlchemy setup (`app/db/session.py`):
 
+- Writers call `begin_immediate(session)` before the session's first use; it refuses a session already in a transaction.
+- Transaction ownership: `get_db` owns the session lifetime and never commits; the service owns `begin_immediate`, `commit`, `rollback`; repositories only query and flush.
+- WAL is enabled once at initialization (`enable_wal`), not per connection.
 - On `connect`: `dbapi_connection.isolation_level = None`.
 - On `begin`: `conn.exec_driver_sql(f"BEGIN {mode}")`, `mode` from an execution option, default `DEFERRED`.
-- Writers call `session.connection(execution_options={...: "IMMEDIATE"})` before their first query.
 - Busy means `sqlite3.OperationalError` with `sqlite_errorcode & 0xFF` in {5, 6}. Other `OperationalError`s return 500.
-- Size the connection pool deliberately: the default allows 15 connections.
+- Pool: 20 plus 20 overflow, matching FastAPI's 40 worker threads (the default allows 15).
 
 ## 9. Timestamps
 
 UTC everywhere, stored as `YYYY-MM-DD HH:MM:SS` (same as `CURRENT_TIMESTAMP`), returned as ISO 8601 with `Z`. Months are UTC, queried as half-open intervals: `>= 2026-12-01 00:00:00` and `< 2027-01-01 00:00:00`.
 
-SQLAlchemy configuration: a `TypeDecorator` over `sqlalchemy.dialects.sqlite.DATETIME(truncate_microseconds=True)` that rejects naive values, converts to UTC on write and attaches UTC on read; `server_default=text("CURRENT_TIMESTAMP")`. The default `DateTime` type must not be used. `seed_data.sql` must use the same text format.
+SQLAlchemy configuration: a `TypeDecorator` over `sqlalchemy.dialects.sqlite.DATETIME(truncate_microseconds=True)` that rejects naive values, converts to UTC on write and attaches UTC on read; `server_default=text("CURRENT_TIMESTAMP")`. Implemented as `UtcTimestamp` in `app/db/types.py`. The default `DateTime` type must not be used. Naive datetimes are rejected, never assumed to be UTC or local. `seed_data.sql` uses the same text format.
 
 Limitation: whole seconds mean a repeat can be accepted up to 1 s before the window ends.
 
@@ -135,7 +161,7 @@ Explicit expense obligations entered as income are rejected; a merchant name or 
 Validated implementation rules:
 
 - Declare 422 with the error model on every route, replacing FastAPI's default model.
-- The validation handler never echoes the rejected input (a `NaN` body otherwise causes 500).
+- A04: the validation handler never echoes the rejected input (a `NaN` body otherwise causes 500). Phase 04 must include this regression test.
 - Map FastAPI's 400 "error parsing the body" to 422.
 - Bound `transaction_id` to signed 64-bit; larger values otherwise crash SQLite.
 - Reject month values that overflow `datetime` (`9999-12`).
@@ -148,7 +174,7 @@ Package `finance_sdk`, default server `http://localhost:8000` set through `FastA
 openapi-generator-cli generate -i openapi.json -g python -o <dir> -c generator-config.yaml
 ```
 
-Generator 7.29.0, from the official `openapi-generator-cli[jdk4py]` PyPI package (bundles Java). Amount is a plain string schema with a pattern; `Field(pattern=...)` must precede `BeforeValidator` or the pattern is dropped. Do not edit generated files. Install the SDK non-editable.
+Generator 7.29.0, from the official `openapi-generator-cli[jdk4py]` PyPI package (bundles Java). Amount is a plain string schema with a pattern; `Field(pattern=...)` must precede `BeforeValidator` or the pattern is dropped. Do not edit generated files. A03: install regularly, not editable, and verify imports from the repository root and an unrelated directory.
 
 ## 13. Frontend
 
@@ -169,3 +195,18 @@ Windows support is unverified until run on native Windows or a Windows CI runner
 ## 16. Excluded
 
 Docker, microservices, authentication, Redis, WebSockets, LLMs, ML models, external financial APIs, receipt OCR, vector databases, multi-currency.
+
+## 17. Database lifecycle
+
+Configuration (`app/core/config.py`): `data/finance.db` by default; `FINTRACK_DATABASE_PATH`, `FINTRACK_DUPLICATE_WINDOW_SECONDS`, `FINTRACK_BUSY_TIMEOUT_MS`, `FINTRACK_PORT`. Relative paths are relative to the project root. Importing has no side effects.
+
+```
+python scripts/seed_database.py --runtime    # create, migrate, seed, enable WAL; or only migrate if it exists
+python scripts/seed_database.py --sample     # build data/sample_finance.db (--overwrite to rebuild)
+alembic upgrade head                         # schema only
+```
+
+- A database is seeded only when the seed script creates the file. Existing databases, including emptied ones, are never seeded. There is no reset option for the runtime database.
+- **Setup scripts must run the seed script before any `alembic upgrade head`**, otherwise the database already exists and receives no sample data.
+- `alembic upgrade head` alone does not enable WAL; application startup (Phase 04) must call `enable_wal`.
+- The sample database uses a rollback journal so it is a single portable file.

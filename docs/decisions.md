@@ -8,6 +8,11 @@ Status: approved.
 - Assumption: one process with layered modules; sync endpoints and sessions.
 - Limitations: single host; one writer at a time.
 
+## Architecture V2.1 amendments
+Approved for Phase 02: A01 (database amount range), A02 (JSON number precision), A03 (regular SDK install), A04 (safe non-finite errors), A05 (Python 3.12 primary, 3.11 supported). See `architecture.md`.
+
+Pending (not applied): see section B of `phase-02-report.md`.
+
 ## ADR-02 Rule-based classification
 Status: approved, not yet implemented.
 - Requirement: auto-categorize by description; `Rent` as income is a validation error; manual override.
@@ -15,22 +20,22 @@ Status: approved, not yet implemented.
 - Limitations: unknown descriptions become `Other`.
 
 ## ADR-03 REAL storage with integer-paise arithmetic
-Status: approved; one amendment **proposed**.
+Status: approved, amended by A01 and A02; storage implemented.
 - Requirement: `amount REAL`; expenses stored negative, displayed absolute.
 - Assumption: `Decimal` parsing, integer paise for all arithmetic.
 - Evidence: 2,000,002 values round-tripped with no mismatch; paise and SQL totals equal the Decimal reference.
-- Limitations: `REAL` is not exact decimal storage. JSON numbers are floats before validation, so `1.0000000000000000001` is accepted as `1.00`; strings are unaffected.
-- **Proposed amendment AM-01:** add `CHECK (abs(amount) <= 999999999.99)`. The approved constraints accept `Infinity`, and `CAST` of an oversized value silently saturates.
+- Limitations: `REAL` is not exact decimal storage. Accepted limitation (A02): JSON numbers are floats before validation, so `1.0000000000000000001` is accepted as `1.00`; strings are unaffected.
+- A01: `CHECK (amount >= -999999999.99 AND amount <= 999999999.99)`. Without it `Infinity` is accepted and `CAST` of an oversized value silently saturates.
 
 ## ADR-04 Atomic duplicate protection
-Status: approved, validated.
+Status: approved; locking primitive implemented, duplicate service not yet.
 - Requirement: detect duplicates by amount, description and time window.
 - Assumption: `BEGIN IMMEDIATE`, 60 s window, WAL, 5 s busy timeout, 503 on busy.
 - Evidence: 33/33 protected runs gave 1 insert and 19 rejections. Without it, synchronized races inserted 20 rows.
 - Limitations: serializes writers; WAL needs a local filesystem.
 
 ## ADR-05 UTC text timestamps at whole-second precision
-Status: approved, validated.
+Status: approved, implemented.
 - Requirement: `timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP`; monthly summaries.
 - Assumption: UTC months, injectable clock, custom SQLAlchemy type.
 - Evidence: the default `DateTime` type lost a month-boundary row.
@@ -57,7 +62,15 @@ Status: approved, not yet implemented.
 - Limitations: up to 5 s stale.
 
 ## ADR-09 Separate sample and runtime databases
-Status: approved, not yet implemented.
+Status: implemented (Phase 02).
 - Requirement: a SQLite sample database and `seed_data.sql`.
 - Assumption: commit `data/sample_finance.db`; ignore runtime databases.
+- Seeding happens only when the database file is new; no marker table and no destructive reseed.
 - Limitations: the sample must be regenerated after schema changes.
+
+## ADR-10 Literal-SQL migration with a narrow comparison rule
+Status: implemented (Phase 02).
+- Requirement: the assignment's table definition; Alembic migrations.
+- Assumption: the migration is literal SQL; the model declares `id` NOT NULL; only that difference is ignored.
+- Evidence: a model with a nullable `id` rejected multi-row inserts.
+- Limitations: the model and migration are maintained separately; tests compare them.
