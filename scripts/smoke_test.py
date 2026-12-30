@@ -29,7 +29,8 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=8001)
     port = parser.parse_args().port
     with socket.socket() as probe:
-        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if os.name != "nt":  # on Windows this option would allow binding a busy port
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             probe.bind(("127.0.0.1", port))
         except OSError:

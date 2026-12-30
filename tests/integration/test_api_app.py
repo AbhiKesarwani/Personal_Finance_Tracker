@@ -69,13 +69,14 @@ def test_wrong_revision_is_refused(db_path):
 
 def test_health(client, db_path):
     assert client.get("/health").json() == {"status": "ok"}
-    query(db_path, "BEGIN IMMEDIATE")  # no effect on a deferred read
-    db_path.unlink()
+    # Point the app at a missing file: Windows cannot delete a database that is open.
+    missing = db_path.with_name("gone.db")
+    client.app.state.settings = settings_for(missing)
     response = client.get("/health")
     assert response.status_code == 503
     assert response.json() == {"code": "DATABASE_UNAVAILABLE", "message": "The database is unavailable",
                                "details": {}}
-    assert str(db_path) not in response.text and not db_path.exists()
+    assert "gone.db" not in response.text and not missing.exists()
 
 
 def test_health_does_not_take_the_write_lock(client, db_path):

@@ -20,8 +20,6 @@ Implementation status: database, business logic and HTTP API (sections 6-11, 17-
 
 A personal finance tracker that records income and expenses, classifies them automatically, rejects duplicates, summarizes each month and lets the user correct categories.
 
-Note: the HR email mentions a Task Management System; the assignment PDF specifies this tracker, which is the approved scope.
-
 ## 2. Assignment requirements
 
 - FastAPI backend, SQLite database, ReactJS frontend using Axios, Alembic migrations
