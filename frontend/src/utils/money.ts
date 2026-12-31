@@ -10,6 +10,12 @@ export function formatINR(value: string): string {
   return `${sign}₹${grouped}.${paise}`
 }
 
+/** Short axis label such as "₹35K" or "₹1.4L". Approximate: for chart ticks only. */
+export function compactINR(value: number): string {
+  const [size, suffix] = value >= 1e7 ? [1e7, 'Cr'] : value >= 1e5 ? [1e5, 'L'] : value >= 1e3 ? [1e3, 'K'] : [1, '']
+  return `₹${Number((value / size).toFixed(1))}${suffix}`
+}
+
 export const toPaise = (value: string): bigint => BigInt(value.replace('.', ''))
 
 /** Share of part in total as a percentage with one decimal; "0.0" when total is zero. */

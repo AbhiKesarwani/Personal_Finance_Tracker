@@ -32,7 +32,7 @@ async function fakeApi(config: InternalAxiosRequestConfig) {
   writes.push(`${method} ${url} ${config.data ?? ''}`.trim())
   if (failWith) {
     throw new AxiosError('failed', 'ERR_BAD_REQUEST', config, {},
-      reply({ ...failWith, details: {} }, failWith.status))
+      reply({ ...failWith, details: failWith.status === 409 ? { existing_id: 1, window_seconds: 90 } : {} }, failWith.status))
   }
   if (method === 'POST') {
     rows = [{ id: 2, ...body, category: 'Transport', auto_tagged: true, timestamp: '2026-11-05T10:00:00Z' }]
@@ -98,8 +98,8 @@ describe('dashboard', () => {
     const user = await open()
     await fillExpense(user, 'Lunch', '120.00')
     const alert = await screen.findByRole('alert')
-    expect(alert.textContent).toContain('A matching transaction already exists')
-    expect(alert.textContent).toContain('No second copy was created')
+    expect(alert.textContent).toBe('Duplicate transaction not saved'
+      + 'An identical transaction was recorded within the last 90 seconds. No second copy was created.')
     expect((screen.getByLabelText('Description') as HTMLInputElement).value).toBe('Lunch')
     expect(writes).toHaveLength(1)
   })

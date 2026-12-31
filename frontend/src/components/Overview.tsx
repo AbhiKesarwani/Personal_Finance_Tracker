@@ -44,7 +44,7 @@ export function SummaryCards({ summary }: { summary: MonthSummary | undefined })
 
 export function CategoryTable({ summary }: { summary: MonthSummary }) {
   return (
-    <section className="card">
+    <section className="card categories">
       <h2>Category summary</h2>
       {summary.categories.length === 0 ? (
         <p className="placeholder">No transactions in {monthLabel(summary.month)}.</p>

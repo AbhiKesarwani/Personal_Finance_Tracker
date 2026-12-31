@@ -63,11 +63,18 @@ export function AddTransactionForm({ onClose, onCreated }:
         </label>
         {checked && moneyError && <p className="field-error" id="amount-error">{moneyError}</p>}
         <p className="hint">The category is assigned automatically. You can change it afterwards.</p>
-        {failure && (
+        {failure?.status === 409 ? (
           <div className="alert" role="alert">
-            <strong>{failure.status === 409 ? 'Duplicate not saved' : 'Not saved'}</strong>
+            <strong>Duplicate transaction not saved</strong>
+            <p>
+              An identical transaction was recorded {failure.windowSeconds
+                ? `within the last ${failure.windowSeconds} seconds` : 'a moment ago'}. No second copy was created.
+            </p>
+          </div>
+        ) : failure && (
+          <div className="alert" role="alert">
+            <strong>Not saved</strong>
             <p>{writeErrorText(failure)}</p>
-            {failure.status === 409 && <p>An identical transaction was recorded moments ago. No second copy was created.</p>}
             {failure.details.length > 0 && <ul>{failure.details.map((d) => <li key={d}>{d}</li>)}</ul>}
           </div>
         )}

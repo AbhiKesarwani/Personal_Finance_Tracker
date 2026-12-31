@@ -99,7 +99,7 @@ python -m pip install ./finance_sdk
 ```
 
 `./generate_sdk.sh` runs the generation step with the project venv; `generate_sdk.bat` is the Windows
-equivalent and has not been run on Windows. `python scripts/generate_sdk.py --check` fails if the
+equivalent and has not been run on Windows (the drift check itself runs on Ubuntu in CI). `python scripts/generate_sdk.py --check` fails if the
 committed SDK differs from a fresh generation (also a CI job).
 
 - Generator: `openapi-generator-cli` 7.29.0 (PyPI, official) with `jdk4py` 25.0.5.1 supplying Java.

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import openapi from '../../../openapi.json'
 import { parseError, writeErrorText } from '../api/errors'
 import { ALL_CATEGORIES, CATEGORIES, changeFilters, DEFAULT_FILTERS } from '../utils/categories'
-import { amountError, formatINR, percentOf } from '../utils/money'
+import { amountError, compactINR, formatINR, percentOf } from '../utils/money'
 import { initialMonth, shiftMonth, emptyMonth } from '../utils/months'
 
 describe('money', () => {
@@ -21,6 +21,10 @@ describe('money', () => {
     expect(formatINR('-1234567.05')).toBe('-₹12,34,567.05')
     // beyond Number's exact integer range
     expect(formatINR('90071992547409.93')).toBe('₹9,00,71,99,25,47,409.93')
+  })
+
+  it('shortens axis labels in lakh and crore', () => {
+    expect([0, 35000, 140000, 25000000].map(compactINR)).toEqual(['₹0', '₹35K', '₹1.4L', '₹2.5Cr'])
   })
 
   it('computes shares without dividing by zero', () => {

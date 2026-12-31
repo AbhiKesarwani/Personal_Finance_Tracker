@@ -90,8 +90,8 @@ export function App() {
             <div className="grid">
               <ExpenseBreakdown summary={selected} />
               <CategoryTable summary={selected} />
+              <MonthlyActivity months={months} />
             </div>
-            <MonthlyActivity months={months} />
           </Suspense>
         )}
 

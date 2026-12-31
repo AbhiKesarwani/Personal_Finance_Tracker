@@ -2,7 +2,7 @@
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { MonthSummary } from '../types/api'
 import { categoryColour } from '../utils/categories'
-import { formatINR, percentOf } from '../utils/money'
+import { compactINR, formatINR, percentOf } from '../utils/money'
 import { monthLabel } from '../utils/months'
 
 export function ExpenseBreakdown({ summary }: { summary: MonthSummary }) {
@@ -12,7 +12,7 @@ export function ExpenseBreakdown({ summary }: { summary: MonthSummary }) {
   const data = rows.map((row) => ({ name: row.category, value: Number(row.total), exact: row.total }))
 
   return (
-    <section className="card">
+    <section className="card expenses">
       <h2>Expense breakdown</h2>
       {rows.length === 0 ? (
         <p className="placeholder">No expenses in {monthLabel(summary.month)}, so there is no chart.</p>
@@ -47,8 +47,8 @@ export function ExpenseBreakdown({ summary }: { summary: MonthSummary }) {
 export function MonthlyActivity({ months }: { months: MonthSummary[] }) {
   const recent = [...months].sort((a, b) => a.month.localeCompare(b.month)).slice(-6)
   if (recent.length === 0) return null
-  const data = recent.map((m) => ({ month: `${monthLabel(m.month).slice(0, 3)} ${m.month.slice(0, 4)}`, Income: Number(m.total_income), Expenses: Number(m.total_expenses) }))
-  const compact = new Intl.NumberFormat('en-IN', { notation: 'compact', maximumFractionDigits: 1 })
+  const data = recent.map((m) => ({ month: `${monthLabel(m.month).slice(0, 3)} ${m.month.slice(0, 4)}`, Income: Number(m.total_income), Expenses: Number(m.total_expenses),
+    exact: { Income: m.total_income, Expenses: m.total_expenses } }))
 
   return (
     <section className="card activity">
@@ -58,8 +58,9 @@ export function MonthlyActivity({ months }: { months: MonthSummary[] }) {
           <BarChart data={data} accessibilityLayer={false}>
             <CartesianGrid vertical={false} stroke="#e5e8ec" />
             <XAxis dataKey="month" tickLine={false} fontSize={12} />
-            <YAxis tickFormatter={(v: number) => compact.format(v)} width={52} tickLine={false} axisLine={false} fontSize={12} />
-            <Tooltip formatter={(value) => compact.format(Number(value))} />
+            <YAxis tickFormatter={compactINR} width={58} tickLine={false} axisLine={false} fontSize={12} />
+            <Tooltip formatter={(_value, name, item) =>
+              formatINR((item.payload as (typeof data)[number]).exact[name as 'Income' | 'Expenses'])} />
             <Legend />
             <Bar dataKey="Income" fill="#20805A" isAnimationActive={false} maxBarSize={32} />
             <Bar dataKey="Expenses" fill="#B4533B" isAnimationActive={false} maxBarSize={32} />

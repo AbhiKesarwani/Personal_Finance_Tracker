@@ -40,7 +40,7 @@ New database: 51 sample rows. A user row was added and setup run again: exit 0, 
 is", 52 rows. The loader never reseeds an existing or emptied database (covered by `tests/`). The committed
 sample database hash is unchanged.
 
-The owner's `data/finance.db` was not written by this phase. It holds two rows (ids 52, 53) entered at
+The local runtime database `data/finance.db` was not written by this phase. It holds two rows (ids 52, 53) entered at
 13:51–13:52 UTC on 31 December, before this work started.
 
 ## H. Processes
@@ -102,9 +102,9 @@ jobs" rather than pushing again.
 - On Windows, forcibly killing the launcher process (not Ctrl+C or closing the window) can leave the servers
   running.
 - Setup needs network access to PyPI and npm.
-- Audit: no database (other than the sample), PDF, environment file or key pattern in history. An older
-  public commit still contains a one-line note mentioning an "HR email" and a different assignment title; it
-  was removed from the current files. Removing it from history would need a rewrite, which was not done.
+- Audit: no database (other than the sample), PDF, environment file or key pattern in history. One stale
+  scoping note survives in an older public commit; it is gone from the current files, and history was not
+  rewritten.
 
 ## M. Git and Phase 08
 Local commit on `main`, one ahead of `origin/main`. Ready for Phase 08 once CI is green.

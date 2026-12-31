@@ -101,6 +101,7 @@ flowchart LR
 | `scripts/` | setup, launch, seeding, SDK generation, checks |
 | `tests/` | backend and SDK tests |
 | `docs/` | design notes and phase reports |
+| `spikes/` | early experiments kept as evidence for design decisions; not part of the application |
 
 ## API
 
@@ -168,12 +169,14 @@ synthetic transactions **only when the file is new**; an existing or emptied dat
 | root, in `env` | `python scripts/export_openapi.py --check`, `python scripts/generate_sdk.py --check` |
 
 GitHub Actions runs the tests on Ubuntu and Windows and exercises the setup and launch scripts on both.
+`setupdev.bat` and `runapplication.bat` have passed on a native Windows runner; stopping with Ctrl+C on a
+Windows desktop, `run_tests.bat` and `generate_sdk.bat` have not been exercised.
 
 ## Known limitations
 
 - No authentication, multiple users or currencies; amounts are INR.
 - Keyword rules cover English only and can misread context.
-- The transaction list is not paginated; the UI was tested in Chromium only.
+- The transaction list is not paginated; automated browser testing covers Chromium only.
 - SQLite allows one writer at a time; a busy database returns 503.
 
 ## Documentation

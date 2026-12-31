@@ -6,6 +6,7 @@ export interface ApiError {
   code: string
   message: string
   details: string[]
+  windowSeconds?: number // duplicate rejections: the configured window
 }
 
 export function parseError(error: unknown): ApiError {
@@ -24,10 +25,12 @@ export function parseError(error: unknown): ApiError {
       details: [],
     }
   }
-  const body = response.data as { code?: unknown; message?: unknown; details?: { errors?: unknown } } | undefined
+  const body = response.data as { code?: unknown; message?: unknown; details?: { errors?: unknown; window_seconds?: unknown } } | undefined
   const errors = Array.isArray(body?.details?.errors) ? body.details.errors : []
+  const window = body?.details?.window_seconds
   return {
     status: response.status,
+    windowSeconds: typeof window === 'number' ? window : undefined,
     code: typeof body?.code === 'string' ? body.code : 'HTTP_ERROR',
     message: typeof body?.message === 'string' ? body.message : `The API returned HTTP ${response.status}.`,
     details: errors.flatMap((item: { field?: string; message?: string }) =>

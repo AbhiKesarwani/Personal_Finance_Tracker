@@ -76,7 +76,7 @@ try {
   await waitFor(APP)
 
   browser = await chromium.launch()
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+  const context = await browser.newContext({ viewport: { width: 1280, height: 1000 } })
   const page = await context.newPage()
   const problems = []
   page.on('pageerror', (error) => problems.push(error.message))
@@ -107,7 +107,13 @@ try {
   assert.equal(paise(await card('Net balance')), paise(latest.net_balance))
   await page.locator('.donut path.recharts-sector').first().waitFor()
   ok(`latest seeded month ${month} selected; cards equal the API summary; donut drawn`)
-  if (process.env.SCREENSHOTS) await page.screenshot({ path: join(process.env.SCREENSHOTS, 'desktop.png'), fullPage: true })
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: join(process.env.SCREENSHOTS, 'desktop.png') })
+  // The activity tooltip shows the API's exact figures, not the axis approximation.
+  await page.locator('.activity path.recharts-rectangle').last().hover()
+  const tooltip = page.locator('.activity .recharts-tooltip-wrapper')
+  await tooltip.getByText(/₹[\d,]+\.\d{2}/).first().waitFor()
+  assert.equal(paise((await tooltip.textContent()).match(/Expenses : (₹[\d,.]+)/)[1]), paise(latest.total_expenses))
+  await page.mouse.move(0, 0)
   const before = paise(await card('Total expenses'))
 
   async function add(kind, description, amount) {
@@ -124,7 +130,7 @@ try {
   ok('expense added; Transport assigned automatically')
 
   await add('Expense', 'Uber ride to airport', '350.25')
-  await dialog.getByRole('alert').getByText('No second copy was created').waitFor()
+  await dialog.getByRole('alert').getByText('within the last 60 seconds. No second copy was created').waitFor()
   assert.equal(await dialog.getByLabel('Amount (₹)').inputValue(), '350.25')
   await page.keyboard.press('Escape')
   await dialog.waitFor({ state: 'detached' })
@@ -216,7 +222,7 @@ try {
   await page.locator('.activity path.recharts-rectangle').first().waitFor()
   assert.equal(await overflow(), 0)
   assert.equal(await page.locator('.table-scroll').first().evaluate((el) => el.scrollWidth - el.clientWidth), 0)
-  if (process.env.SCREENSHOTS) await page.screenshot({ path: join(process.env.SCREENSHOTS, 'mobile.png'), fullPage: true })
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: join(process.env.SCREENSHOTS, 'mobile.png') })
   await page.getByRole('button', { name: '+ Add transaction' }).click()
   if (process.env.SCREENSHOTS) await page.screenshot({ path: join(process.env.SCREENSHOTS, 'mobile-form.png') })
   await page.keyboard.press('Escape')
