@@ -5,3 +5,7 @@
 .travis.yml
 git_push.sh
 test/**
+# Test and lint settings for the stubs left out above
+tox.ini
+test-requirements.txt
+setup.cfg

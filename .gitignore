@@ -31,10 +31,5 @@ frontend/dist/
 *.db-shm
 *.db-journal
 
-# Experimental, regenerable artifacts (the final /finance_sdk is NOT ignored)
-spikes/sdk/generated/
-spikes/sdk/openapi.json
-spikes/sdk/generate.log
-
 # Assignment brief: kept locally, not published
 /Challenge_05_Personal_Finance_Tracker_System.pdf

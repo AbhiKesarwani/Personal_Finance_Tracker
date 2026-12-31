@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-Each record separates: **Requirement** (assignment), **Assumption** (approved engineering choice), **Optional**, and **Limitations**. Evidence refers to `spikes/evidence/`.
+Each record separates: **Requirement** (assignment), **Assumption** (approved engineering choice), **Optional**, and **Limitations**. Early measurements are in `spikes/`.
 
 ## ADR-01 Modular monolith
 Status: approved.
@@ -45,7 +45,7 @@ Status: approved, implemented.
 Status: approved, validated.
 - Requirement: official OpenAPI Generator CLI, not handwritten.
 - Assumption: string monetary schema, explicit operation IDs, `servers` set to port 8000.
-- Evidence: 33/33 live checks. A `str | float` union generates an `Amount` wrapper; no `servers` entry defaults to port 80.
+- Evidence: live tests in `tests/sdk/`. In early trials a `str | float` union generated an `Amount` wrapper; a missing `servers` entry defaulted to port 80.
 - Production (Phase 05): generated SDK committed in `finance_sdk/`; `scripts/generate_sdk.py --check` detects drift; live tests in `tests/sdk/`.
 - The example sets `retries=False` so no write is resent automatically; SDK defaults are unchanged.
 - Limitations: the generator calls OpenAPI 3.1 support beta.

@@ -31,7 +31,4 @@ finance_sdk/py.typed
 finance_sdk/rest.py
 pyproject.toml
 requirements.txt
-setup.cfg
 setup.py
-test-requirements.txt
-tox.ini

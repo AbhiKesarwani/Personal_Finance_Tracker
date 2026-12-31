@@ -89,8 +89,8 @@ OpenAPI Generator · pytest, Vitest, Playwright.
 | `finance_sdk/`, `examples/` | generated SDK and its usage example |
 | `scripts/` | setup, launch, seeding, SDK generation, checks |
 | `tests/` | backend and SDK tests |
-| `docs/` | design notes and phase reports |
-| `spikes/` | early experiments kept as evidence for design decisions; not part of the application |
+| `docs/` | design notes, verification report and images |
+| `spikes/` | experiments behind the database, money and timestamp decisions; not part of the application |
 
 ## API
 
@@ -171,4 +171,5 @@ Windows desktop, `run_tests.bat` and `generate_sdk.bat` have not been exercised.
 ## Documentation
 
 [Architecture](docs/architecture.md) · [Decisions](docs/decisions.md) · [API](docs/api-contract.md) ·
-[SDK](docs/sdk-guide.md) · [Frontend](docs/frontend-guide.md)
+[SDK](docs/sdk-guide.md) · [Frontend](docs/frontend-guide.md) ·
+[Verification](docs/verification-report.md)

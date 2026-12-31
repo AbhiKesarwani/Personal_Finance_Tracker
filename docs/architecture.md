@@ -53,7 +53,7 @@ Reads use deferred transactions. Delete and reclassify read then write, so they 
 
 ## 5. Stack
 
-Python 3.12 primary, 3.11 supported (verified on 3.12.3 and 3.11.15), FastAPI, Uvicorn, Pydantic v2, SQLAlchemy 2.x, SQLite, Alembic, React, TypeScript, Vite, Axios, TanStack Query, Recharts, plain CSS, Pytest, HTTPX, OpenAPI Generator CLI, GitHub Actions (Linux and Windows). Verified versions are in `phase-01-report.md`.
+Python 3.12 primary, 3.11 supported (verified on 3.12.3 and 3.11.15), FastAPI, Uvicorn, Pydantic v2, SQLAlchemy 2.x, SQLite, Alembic, React, TypeScript, Vite, Axios, TanStack Query, Recharts, plain CSS, Pytest, HTTPX, OpenAPI Generator CLI, GitHub Actions (Linux and Windows). Exact versions are pinned in the requirements files and `frontend/package-lock.json`.
 
 ## 6. Database contract
 

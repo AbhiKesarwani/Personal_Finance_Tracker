@@ -1,10 +1,9 @@
-# Phase 08 report: final audit and submission readiness
+# Verification report
 
-## A. Summary
-Every mandatory feature in the assignment was exercised and behaves as specified; both bonus items are
-implemented. This is a self-audit by the project's developer, not a third-party review.
+How each requirement of the assignment is implemented and was checked. This is a self-audit by the
+developer, not a third-party review.
 
-## B. Requirements traceability
+## Requirements traceability
 
 M = mandatory, B = bonus. "Scenarios" are in section C; "pytest" is `tests/`; "browser" is `npm run e2e`.
 
@@ -48,7 +47,7 @@ Deliberate departures from the assignment's sample commands:
 - Setup runs migrations through the seed script (so a new database gets sample data) and uses `npm ci`.
 - The launch script runs both servers concurrently; run in sequence, the backend would block the frontend.
 
-## C. Evaluator scenarios
+## Evaluator scenarios
 `python main.py` on its default port 8000, in a private network namespace, on an empty temporary database.
 
 | | Action | Observed |
@@ -62,93 +61,34 @@ Deliberate departures from the assignment's sample commands:
 | G | delete A | 204; expenses 1000.00, net 49000.00; Travel gone |
 | H | read SQLite | expenses -350.0, -450.0, -451.0, -99.0 (`real`); API shows positive strings |
 
-## D. Backend
+## Backend
 Also observed: missing id 404 (delete and reclassify); invalid type, amount and month 422 with field
 details; locked database 503; health 200. UTC timestamps, monetary precision and concurrency are covered by
 pytest.
 
-## E. Database
+## Database
 Columns, types, defaults and `AUTOINCREMENT` match; `CHECK` constraints rejected a positive expense,
 negative income, zero and an unknown type; `integrity_check` ok. Repeated setup adds nothing; an emptied
 database stayed empty. The sample database is valid, equals a fresh seed row for row, and is unchanged.
 No tables or columns added. The runtime database is ignored by Git.
 
-## F. SDK
+## SDK
 Generator pinned in `requirements-sdk.txt`; regular install on 3.11 and 3.12 without Java; default host
 `http://localhost:8000`; all five operations, typed errors, string amounts and 204 in `tests/sdk/`; example
-run against the live server (it uses `retries=False`); drift check matches (40 files). No generated file
+run against the live server (it uses `retries=False`); drift check matches (37 files). No generated file
 was edited.
 
-## G. Frontend
-Changes in this phase: one concise duplicate message using the server's configured window; chart axis in
-compact rupees; chart tooltip showing the API's exact strings; monthly activity moved beside the category
-table to fill the gap. Type check and build pass, 19 tests pass, and the 15-step Chromium check passes
-(connectivity, create, duplicate, filters, reclassify, delete, refresh, empty and error states, 375 and
-768 px). The owner also reported manual use in Firefox (dashboard, list, charts, duplicate rejection); that
-is manual evidence from before these changes, not certification of Firefox.
+## Fresh checkout and CI
+On 31 December 2026 a clean export of the repository was set up with `setupdev.sh` in a path containing a
+space: 435 backend tests passed on Python 3.12.3 and 3.11.15, with 19 frontend tests, the type check, the
+production build, the 15-step Chromium check and both drift checks. GitHub Actions runs nine jobs on every
+push, including `setupdev.bat` and `runapplication.bat --check` on a Windows runner; see the
+[Actions page](https://github.com/AbhiKesarwani/Personal_Finance_Tracker/actions) for the current result.
 
-## H. Installation and launch
-Linux fresh-checkout evidence is in `phase-07-report.md`; setup and launch files are unchanged since.
-`runapplication.sh --check` passed again on default ports. Windows: see I.
-
-## I. GitHub Actions
-[Run for `b4373ab`](https://github.com/AbhiKesarwani/Personal_Finance_Tracker/actions/runs/52981637279):
-**all 9 jobs passed** — backend (Ubuntu and Windows, Python 3.11 and 3.12), frontend (both), `sdk-drift`,
-`app-linux`, `app-windows`. `app-windows` ran `setupdev.bat` twice from a path with a space, checked 51
-sample rows and that an added row survived, ran `runapplication.bat --check` on default and alternate
-ports, and confirmed an occupied port is refused. No job uses `continue-on-error`; no test is skipped.
-
-The final commit of this phase has **not** run in CI until it is pushed.
-
-## J. Security and repository
-Current tree: no keys, tokens, passwords, environment files, runtime database, PDF, machine paths, build
-output or `node_modules`. Removed an empty unused `app/rules/categories.json`. Remaining empty files are
-package markers and `py.typed`. `spikes/` holds early experiments and their logs, referenced by the design
-notes. Commits carry the author's email address. One older commit keeps a stale scoping note that is no
-longer in the current files; history was not rewritten.
-
-## K. Limitations
+## Limitations
 - No authentication or multi-user support; local demonstration only. INR only; no pagination.
 - English keyword classification; one SQLite writer at a time.
 - Not tested: a Windows desktop (only the CI runner), Ctrl+C there, `run_tests.bat`, `generate_sdk.bat`,
   Safari, screen readers.
-- One browser probe in Phase 07 timed out on a first launch; its cause was not captured and it did not recur.
-
-## L. Test counts
-Backend 435 (Python 3.12.3 and 3.11.15, run locally; 1 Starlette deprecation warning). Frontend 19.
-Browser 15 steps. OpenAPI drift, SDK drift and API smoke test pass.
-
-## M. Files modified
-`frontend/src/{App.tsx,api/errors.ts,components/{AddTransactionForm,Charts,Overview}.tsx,styles.css,utils/money.ts,test/}`,
-`frontend/e2e/dashboard.e2e.mjs`, `docs/screenshots/`, `README.md`,
-`docs/{architecture,decisions,sdk-guide,phase-07-report,phase-08-report}.md`; removed
-`app/rules/categories.json`.
-
-## N. Git
-One local commit on `main` ahead of `origin/main`; nothing pushed by this phase.
-
-## O. Owner actions
-1. `git push origin main`
-2. Wait for all nine jobs on the new commit to pass.
-3. Submit https://github.com/AbhiKesarwani/Personal_Finance_Tracker through the channel the challenge
-   specifies, by 1 January 2027.
-4. Optional: try `setupdev.bat` and `runapplication.bat` on a Windows PC.
-
-## P. Verdict
-**READY FOR SUBMISSION WITH DOCUMENTED VERIFICATION LIMITATIONS** (section K), once CI passes on the
-pushed final commit.
-
-## Gates
-| Gate | Result | Gate | Result |
-|---|---|---|---|
-| FINAL01 mandatory features | PASS | FINAL12 regeneration and drift | PASS |
-| FINAL02 five operations | PASS | FINAL13 frontend | PASS |
-| FINAL03 classification | PASS | FINAL14 frontend tests, build | PASS |
-| FINAL04 duplicates | PASS | FINAL15 Linux setup, launch | PASS |
-| FINAL05 type conflict | PASS | FINAL16 Windows scripts | PASS |
-| FINAL06 summary accuracy | PASS | FINAL17 native Windows execution | PASS (CI runner, `b4373ab`) |
-| FINAL07 reclassification | PASS | FINAL18 README | PASS |
-| FINAL08 storage and display | PASS | FINAL19 security, hygiene | PASS |
-| FINAL09 Alembic, integrity | PASS | FINAL20 regressions | PASS |
-| FINAL10 seed, sample database | PASS | FINAL21 no unauthorized push | PASS |
-| FINAL11 generated SDK | PASS | FINAL22 submission instructions | PASS |
+- One browser probe timed out on a first launch during development; its cause was not captured and it did not
+  recur.
