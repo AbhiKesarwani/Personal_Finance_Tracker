@@ -52,7 +52,9 @@ Status: approved, validated.
 - Recommendation (tooling): use the PyPI `[jdk4py]` distribution instead of the PDF's `npm install -g`, so no global install or system Java is needed.
 
 ## ADR-07 Cross-platform automation
-Status: approved, not yet implemented.
+Status: implemented (Phase 07).
+- Shared Python helpers (`scripts/setup_app.py`, `scripts/launch.py`) behind thin `.bat`/`.sh` entry points, so most logic is testable on Linux.
+- The assignment's sample runs the two servers one after the other, which would block; they run concurrently.
 - Requirement: `setupdev.bat`, `runapplication.bat`.
 - Optional: `.sh` equivalents and GitHub Actions.
 - Limitations: Windows behavior is unverified.

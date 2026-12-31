@@ -2,7 +2,10 @@
 
 A single-page React and TypeScript app in `frontend/`. It reads and writes only through the FinTrack API.
 
-## Run (two terminals, from the repository root)
+## Run
+
+The usual way is `./setupdev.sh` once, then `./runapplication.sh --backend-port 8001` (see the README). To run the
+frontend by hand in two terminals, from the repository root:
 
 This machine's port 8000 is taken, so the API runs on 8001. First time only:
 

@@ -14,7 +14,7 @@ V2.1 (approved for Phase 02) adds to V2.0:
 
 V2.2 (approved for Phase 03): descriptions trimmed, non-blank, at most 255 characters; unknown request fields rejected (Phase 04); noncanonical amount strings rejected; categories from one registry and matched to direction; returned amounts and totals positive, net signed; public field `transaction_type`; SDK generator may come from PyPI if it is the official CLI with a pinned version; dashboard opens on the latest month with data, else the current UTC month; setup runs the seed script before any standalone migration.
 
-Implementation status: database, business logic, HTTP API, Python SDK and React frontend (sections 6-13, 17-19) exist. The setup scripts are **not implemented yet**.
+Implementation status: database, business logic, HTTP API, Python SDK and React frontend (sections 6-13, 17-19) exist. Setup and launch scripts (section 15) are implemented.
 
 ## 1. Objective
 
@@ -195,6 +195,8 @@ Windows: `setupdev.bat`, `runapplication.bat` with `cd /d "%~dp0"`, quoted paths
 Linux: `setupdev.sh`, `runapplication.sh` with the same steps, reliable process cleanup, no system installs without approval.
 
 Windows support is unverified until run on native Windows or a Windows CI runner.
+
+Implemented: the `.bat` and `.sh` files find Python and create `env/`, then call `scripts/setup_app.py` (checks Node, installs, seeds) and `scripts/launch.py` (port checks, health wait, process-tree cleanup).
 
 ## 16. Excluded
 

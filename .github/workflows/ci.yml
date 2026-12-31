@@ -56,6 +56,61 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  # A clean checkout, in a path with a space, installed and started with the shipped scripts.
+  app-windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: cmd
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: fin track
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: setupdev.bat (called from another directory)
+        run: call "fin track\setupdev.bat"
+      - name: New database holds the 51 sample transactions; add one of our own
+        working-directory: fin track
+        run: env\Scripts\python.exe -c "import sqlite3; c = sqlite3.connect('data/finance.db'); assert c.execute('select count(*) from transactions').fetchone()[0] == 51; c.execute('insert into transactions (description, amount, transaction_type, category, auto_tagged, timestamp) select \'CI marker\', amount, transaction_type, category, auto_tagged, timestamp from transactions limit 1'); c.commit()"
+      - name: setupdev.bat again
+        run: call "fin track\setupdev.bat"
+      - name: Repeated setup kept the data; the SDK imports
+        working-directory: fin track
+        run: env\Scripts\python.exe -c "import sqlite3, finance_sdk.api.transactions_api; assert sqlite3.connect('data/finance.db').execute('select count(*) from transactions').fetchone()[0] == 52"
+      - name: runapplication.bat --check (default ports)
+        run: call "fin track\runapplication.bat" --check
+      - name: runapplication.bat --check (alternate ports, so the first run left nothing behind)
+        run: |
+          call "fin track\runapplication.bat" --check --backend-port 8001 || exit /b 1
+          call "fin track\runapplication.bat" --check --backend-port 8001 --frontend-port 5174 || exit /b 1
+      - name: An occupied port is refused
+        working-directory: fin track
+        run: env\Scripts\python.exe -c "import socket, subprocess; s = socket.socket(); s.bind(('127.0.0.1', 8000)); s.listen(); r = subprocess.run(['cmd', '/c', 'runapplication.bat', '--check'], capture_output=True, text=True, timeout=60); print(r.stderr); assert r.returncode == 1 and 'already in use' in r.stderr"
+
+  app-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: fin track
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: '"fin track/setupdev.sh"'
+      - run: '"fin track/setupdev.sh"'
+      - run: '"fin track/runapplication.sh" --check'
+      - run: '"fin track/runapplication.sh" --check --backend-port 8001 --frontend-port 5174'
+
   sdk-drift:
     # The only job that needs the generator (and its bundled Java).
     runs-on: ubuntu-latest
