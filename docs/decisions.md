@@ -57,7 +57,7 @@ Status: implemented (Phase 07).
 - The assignment's sample runs the two servers one after the other, which would block; they run concurrently.
 - Requirement: `setupdev.bat`, `runapplication.bat`.
 - Optional: `.sh` equivalents and GitHub Actions.
-- Limitations: verified on a Windows CI runner (commit `b4373ab`), not on a Windows desktop.
+- Limitations: verified on a Windows CI runner (commit `aae13a2`), not on a Windows desktop.
 
 ## ADR-08 Five-second frontend polling
 Status: implemented (Phase 06); polling pauses while the tab is hidden.

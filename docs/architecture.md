@@ -194,7 +194,7 @@ Windows: `setupdev.bat`, `runapplication.bat` with `cd /d "%~dp0"`, quoted paths
 
 Linux: `setupdev.sh`, `runapplication.sh` with the same steps, reliable process cleanup, no system installs without approval.
 
-`setupdev.bat` and `runapplication.bat --check` passed on a `windows-latest` runner (run for commit `b4373ab`). Interactive use on a Windows desktop, `run_tests.bat` and `generate_sdk.bat` are unverified.
+`setupdev.bat` and `runapplication.bat --check` passed on a `windows-latest` runner (run for the commit now identified as `aae13a2`). Interactive use on a Windows desktop, `run_tests.bat` and `generate_sdk.bat` are unverified.
 
 Implemented: the `.bat` and `.sh` files find Python and create `env/`, then call `scripts/setup_app.py` (checks Node, installs, seeds) and `scripts/launch.py` (port checks, health wait, process-tree cleanup).
 
