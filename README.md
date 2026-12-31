@@ -79,18 +79,7 @@ read-only checks and exits. The launcher refuses an occupied port and never stop
 Python, FastAPI, SQLAlchemy, Alembic, SQLite · React, TypeScript, Vite, Axios, TanStack Query, Recharts ·
 OpenAPI Generator · pytest, Vitest, Playwright.
 
-```mermaid
-flowchart LR
-  UI["React dashboard :5173"] -->|Axios / HTTP| API
-  SDK["finance_sdk (generated)"] -->|HTTP| API
-  subgraph Backend["FastAPI :8000"]
-    API[Routes and schemas] --> S[Services: validation, classification, duplicates, summaries]
-    S --> R[Repository]
-  end
-  R --> DB[(SQLite)]
-  AL[Alembic migrations] --> DB
-  API -. openapi.json .-> SDK
-```
+![FinTrack architecture: the React dashboard (via Axios) and the generated Python SDK call the FastAPI backend over HTTP; inside it, routes and schemas pass transaction requests to the business-logic services, which use a repository to read and write SQLite. Alembic migrations manage the database schema, and OpenAPI Generator builds the SDK from the exported openapi.json.](docs/images/architecture.png)
 
 | Path | Contents |
 |---|---|
